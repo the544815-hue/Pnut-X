@@ -1,0 +1,22 @@
+
+name: PnutX
+
+options:
+  bundleIdPrefix: com.pnutnini
+  deploymentTarget:
+    iOS: "16.0"
+
+targets:
+  PnutX:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pnutnini.PnutX
+        PRODUCT_NAME: PnutX
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Pnut X
