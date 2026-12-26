@@ -2,12 +2,15 @@
 import SwiftUI
 
 struct AuthView: View {
-    @State private var phone = ""
+    @State private var email = ""
     @State private var code = ""
     @State private var isCodeScreen = false
+    @State private var message = ""
+
+    private let adminEmail = "the544815@gmail.com"
 
     var body: some View {
-        VStack(spacing: 25) {
+        VStack(spacing: 24) {
             Spacer()
 
             Image(systemName: "bubble.left.and.bubble.right.fill")
@@ -18,23 +21,30 @@ struct AuthView: View {
                 .font(.system(size: 36, weight: .bold))
                 .foregroundStyle(.white)
 
-            Text(isCodeScreen ? "Подтверждение номера" : "Добро пожаловать!")
+            Text(isCodeScreen ? "Введи код" : "Добро пожаловать!")
                 .font(.title2.bold())
                 .foregroundStyle(.white)
 
             if !isCodeScreen {
-                Text("Введите номер телефона")
+                Text("Введи свою электронную почту")
                     .foregroundStyle(.gray)
 
-                TextField("+7 777 123 45 67", text: $phone)
-                    .keyboardType(.phonePad)
+                TextField("name@example.com", text: $email)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
                     .padding()
                     .background(Color.white.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 14))
                     .foregroundStyle(.white)
 
                 Button {
-                    isCodeScreen = true
+                    if email.lowercased() == adminEmail {
+                        isCodeScreen = true
+                        message = "Введи код администратора"
+                    } else {
+                        message = "Регистрация пользователей будет подключена позже."
+                    }
                 } label: {
                     Text("Продолжить")
                         .fontWeight(.bold)
@@ -45,7 +55,7 @@ struct AuthView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
             } else {
-                Text("Введите шестизначный код")
+                Text("Введи шестизначный код")
                     .foregroundStyle(.gray)
 
                 TextField("000000", text: $code)
@@ -58,7 +68,7 @@ struct AuthView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 14))
 
                 Button {
-                    // Подключим серверную проверку кода позже.
+                    message = "Проверка кода будет подключена через сервер."
                 } label: {
                     Text("Подтвердить")
                         .fontWeight(.bold)
@@ -69,11 +79,19 @@ struct AuthView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
 
-                Button("Изменить номер") {
+                Button("Изменить почту") {
                     isCodeScreen = false
                     code = ""
+                    message = ""
                 }
                 .foregroundStyle(.blue)
+            }
+
+            if !message.isEmpty {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(.gray)
+                    .multilineTextAlignment(.center)
             }
 
             Spacer()
@@ -88,3 +106,4 @@ struct AuthView: View {
         .preferredColorScheme(.dark)
     }
 }
+
