@@ -5,11 +5,23 @@ struct AuthView: View {
     @State private var email = ""
     @State private var code = ""
     @State private var isCodeScreen = false
+    @State private var isLoggedIn = false
     @State private var message = ""
 
     private let adminEmail = "the544815@gmail.com"
 
     var body: some View {
+        Group {
+            if isLoggedIn {
+                MainView(isAdmin: true)
+            } else {
+                loginScreen
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private var loginScreen: some View {
         VStack(spacing: 24) {
             Spacer()
 
@@ -26,9 +38,6 @@ struct AuthView: View {
                 .foregroundStyle(.white)
 
             if !isCodeScreen {
-                Text("Введи свою электронную почту")
-                    .foregroundStyle(.gray)
-
                 TextField("name@example.com", text: $email)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
@@ -36,63 +45,45 @@ struct AuthView: View {
                     .padding()
                     .background(Color.white.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .foregroundStyle(.white)
 
-                Button {
-                    if email.lowercased() == adminEmail {
+                Button("Продолжить") {
+                    if email.trimmingCharacters(in: .whitespacesAndNewlines)
+                        .lowercased() == adminEmail {
                         isCodeScreen = true
                         message = "Введи код администратора"
                     } else {
-                        message = "Регистрация пользователей будет подключена позже."
+                        message = "Регистрация пользователей появится позже."
                     }
-                } label: {
-                    Text("Продолжить")
-                        .fontWeight(.bold)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.blue)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
+                .buttonStyle(.borderedProminent)
             } else {
-                Text("Введи шестизначный код")
-                    .foregroundStyle(.gray)
-
                 TextField("000000", text: $code)
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.center)
                     .font(.title)
-                    .foregroundStyle(.white)
                     .padding()
                     .background(Color.white.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 14))
 
-                Button {
-                    message = "Проверка кода будет подключена через сервер."
-                } label: {
-                    Text("Подтвердить")
-                        .fontWeight(.bold)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.blue)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                Button("Подтвердить") {
+                    if code == "878787" {
+                        isLoggedIn = true
+                    } else {
+                        message = "Неверный код!"
+                    }
                 }
+                .buttonStyle(.borderedProminent)
 
                 Button("Изменить почту") {
                     isCodeScreen = false
                     code = ""
                     message = ""
                 }
-                .foregroundStyle(.blue)
             }
 
-            if !message.isEmpty {
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(.gray)
-                    .multilineTextAlignment(.center)
-            }
+            Text(message)
+                .foregroundStyle(.gray)
+                .multilineTextAlignment(.center)
 
             Spacer()
 
@@ -103,7 +94,5 @@ struct AuthView: View {
         .padding(25)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.ignoresSafeArea())
-        .preferredColorScheme(.dark)
     }
 }
-
