@@ -2,6 +2,8 @@
 import SwiftUI
 
 struct MainView: View {
+    let isAdmin: Bool
+
     @State private var searchText = ""
 
     var body: some View {
@@ -12,6 +14,16 @@ struct MainView: View {
                         .font(.largeTitle.bold())
 
                     Spacer()
+
+                    if isAdmin {
+                        NavigationLink {
+                            AdminView()
+                        } label: {
+                            Image(systemName: "shield.lefthalf.filled")
+                                .font(.system(size: 25))
+                                .foregroundStyle(.orange)
+                        }
+                    }
 
                     NavigationLink {
                         ProfileView()
